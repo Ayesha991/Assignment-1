@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: bookapi-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: books
+    volumes:
+      - mongo_storage:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    networks:
+      - bookapi-net
+  api:
+    build: .
+    container_name: bookapi-web
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      MONGO_URI: mongodb://localhost:27017/books
+      DB_NAME: books
+      API_KEY: dev-key
+    depends_on:
+      - mongodb
+    networks:
+      - bookapi-net
+    volumes:
+      - ./app:/app/app
+      - ./ingest:/app/ingest
+
+
+volumes:
+  mongo_storage:
+
+networks:
+  bookapi-net:
+    driver: bridge
+

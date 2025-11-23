@@ -1,0 +1,6 @@
+pydantic
+pymongo
+uvicorn
+fastapi
+python-dotenv
+pandas
